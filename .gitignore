@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.tmp
+*.png
+!docs/*.png
+*.svg
+my-tree.html
+.DS_Store

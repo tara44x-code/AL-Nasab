@@ -1,0 +1,177 @@
+{
+  "clan": {
+    "name": "عشيرة آل حسن",
+    "name_en": "Al-Hassan Clan",
+    "description": "",
+    "default_leaf": null
+  },
+  "people": [
+    {
+      "id": "p1",
+      "name": "حسن",
+      "father": null,
+      "order": 0,
+      "name_en": "Hassan",
+      "title": "الجدّ المؤسس",
+      "born": "1850",
+      "died": "1921",
+      "notes": "استقر في ضفاف الفرات وأسس العشيرة."
+    },
+    {
+      "id": "p2",
+      "name": "علي",
+      "father": "p1",
+      "order": 0,
+      "name_en": "Ali"
+    },
+    {
+      "id": "p3",
+      "name": "محمد",
+      "father": "p1",
+      "order": 1,
+      "name_en": "Mohammed"
+    },
+    {
+      "id": "p4",
+      "name": "أحمد",
+      "father": "p1",
+      "order": 2,
+      "name_en": "Ahmed"
+    },
+    {
+      "id": "p5",
+      "name": "عبدالله",
+      "father": "p1",
+      "order": 3,
+      "name_en": "Abdullah"
+    },
+    {
+      "id": "p6",
+      "name": "جاسم",
+      "father": "p1",
+      "order": 4,
+      "name_en": "Jassim"
+    },
+    {
+      "id": "p7",
+      "name": "كريم",
+      "father": "p2",
+      "order": 0,
+      "name_en": "Karim"
+    },
+    {
+      "id": "p8",
+      "name": "سالم",
+      "father": "p2",
+      "order": 1,
+      "name_en": "Salem"
+    },
+    {
+      "id": "p9",
+      "name": "فاضل",
+      "father": "p2",
+      "order": 2,
+      "name_en": "Fadhel"
+    },
+    {
+      "id": "p10",
+      "name": "حسين",
+      "father": "p3",
+      "order": 0,
+      "name_en": "Hussein"
+    },
+    {
+      "id": "p11",
+      "name": "عباس",
+      "father": "p3",
+      "order": 1,
+      "name_en": "Abbas"
+    },
+    {
+      "id": "p12",
+      "name": "جعفر",
+      "father": "p3",
+      "order": 2,
+      "name_en": "Jaafar"
+    },
+    {
+      "id": "p13",
+      "name": "مهدي",
+      "father": "p3",
+      "order": 3,
+      "name_en": "Mahdi"
+    },
+    {
+      "id": "p14",
+      "name": "ياسر",
+      "father": "p4",
+      "order": 0
+    },
+    {
+      "id": "p15",
+      "name": "قاسم",
+      "father": "p4",
+      "order": 1
+    },
+    {
+      "id": "p16",
+      "name": "عادل",
+      "father": "p4",
+      "order": 2
+    },
+    {
+      "id": "p17",
+      "name": "نزار",
+      "father": "p4",
+      "order": 3
+    },
+    {
+      "id": "p18",
+      "name": "رعد",
+      "father": "p5",
+      "order": 0
+    },
+    {
+      "id": "p19",
+      "name": "صباح",
+      "father": "p5",
+      "order": 1
+    },
+    {
+      "id": "p20",
+      "name": "مالك",
+      "father": "p5",
+      "order": 2
+    },
+    {
+      "id": "p21",
+      "name": "مصطفى",
+      "father": "p7",
+      "order": 0
+    },
+    {
+      "id": "p22",
+      "name": "زيد",
+      "father": "p7",
+      "order": 1
+    },
+    {
+      "id": "p23",
+      "name": "علي",
+      "father": "p10",
+      "order": 0
+    },
+    {
+      "id": "p24",
+      "name": "سجاد",
+      "father": "p18",
+      "order": 0
+    },
+    {
+      "id": "p25",
+      "name": "منتظر",
+      "father": "p18",
+      "order": 1
+    }
+  ]
+}

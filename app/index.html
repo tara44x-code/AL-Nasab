@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>__TITLE__</title>
+<style>
+:root{--fire1:#ff3b00;--fire2:#ff8a00;--fire3:#ffd34d;--ink:#fff4dc;--panel:rgba(22,6,2,.92);--line:rgba(255,140,40,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#050101;color:var(--ink);
+  font-family:"Noto Kufi Arabic","Cairo","Tajawal","Segoe UI","Geeza Pro","Arial",sans-serif}
+body{background:radial-gradient(ellipse 120% 70% at 50% 105%,#4a1000 0%,#1a0502 42%,#060101 75%,#030000 100%)}
+#embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:10px 12px;background:linear-gradient(to bottom,rgba(5,1,0,.9),rgba(5,1,0,0))}
+.brand{flex:1 1 auto;min-width:140px}
+.brand h1{margin:0;font-size:clamp(18px,4.4vw,30px);font-weight:800;color:#fff3d0;letter-spacing:.5px;
+  text-shadow:0 0 4px #fff2b0,0 0 10px #ffb300,0 0 22px #ff6a00,0 0 40px #ff2a00;animation:flick 3.2s infinite}
+.brand small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+@keyframes flick{0%,100%{opacity:1}42%{opacity:.93}44%{opacity:.78}46%{opacity:1}71%{opacity:.9}73%{opacity:1}}
+.search{position:relative;flex:1 1 180px;max-width:320px}
+.search input{width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(30,8,2,.8);
+  color:var(--ink);font:inherit;font-size:14px;outline:none;box-shadow:0 0 12px rgba(255,90,0,.15) inset}
+.search input:focus{border-color:#ff9a2a;box-shadow:0 0 14px rgba(255,120,0,.45)}
+#results{position:absolute;top:110%;inset-inline:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;display:none;max-height:50vh;overflow-y:auto}
+#results button{display:block;width:100%;text-align:start;padding:9px 12px;border:0;background:none;color:var(--ink);font:inherit;
+  font-size:13px;border-bottom:1px solid rgba(255,120,40,.15);cursor:pointer}
+#results button:hover{background:rgba(255,90,0,.15)}
+#results small{opacity:.65;display:block;font-size:11px}
+.btn{border:1px solid var(--line);background:rgba(40,10,2,.85);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;
+  font-size:14px;cursor:pointer;white-space:nowrap;transition:.2s}
+.btn:hover{border-color:#ffab40;box-shadow:0 0 14px rgba(255,120,0,.45)}
+.btn.fire{background:linear-gradient(135deg,#ff3b00,#ff9500);border-color:#ffc266;color:#1a0500;font-weight:700;
+  box-shadow:0 0 16px rgba(255,100,0,.6)}
+.sheet{position:fixed;z-index:8;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);
+  box-shadow:0 0 40px rgba(255,60,0,.25);transition:transform .28s ease;overflow-y:auto}
+#panel{top:70px;bottom:12px;inset-inline-end:12px;width:min(360px,calc(100% - 24px));border-radius:18px;padding:16px;
+  transform:translateX(calc(-1 * var(--dir) * 120%))}
+html[dir=rtl] #panel{--dir:1} html[dir=ltr] #panel{--dir:-1}
+#panel.open{transform:none}
+@media (max-width:640px){#panel{top:auto;inset-inline:0;bottom:0;width:100%;max-height:62vh;border-radius:20px 20px 0 0;transform:translateY(110%)}}
+#panel h2{margin:0 0 2px;font-size:24px;color:#fff1c4;text-shadow:0 0 10px #ff8a00}
+#panel .alt{opacity:.8;font-size:14px}
+.badge{display:inline-block;margin:6px 0;padding:2px 10px;border-radius:999px;background:rgba(255,120,0,.18);border:1px solid var(--line);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:rgba(255,90,0,.08);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{background:rgba(255,120,0,.25)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:10px 0}
+.kv b{color:#ffc46b;font-weight:600}
+.lineage{font-size:15px;line-height:1.9}
+.lineage a{color:#ffd27a;cursor:pointer;text-decoration:none;border-bottom:1px dotted rgba(255,200,120,.5)}
+h3{font-size:13px;margin:14px 0 4px;color:#ffb35c;font-weight:700;letter-spacing:.3px}
+.leafbox{display:flex;align-items:center;gap:12px;margin-top:8px}
+.leafbox svg{width:64px;height:64px;flex:none}
+.x{position:absolute;top:10px;inset-inline-end:12px;background:none;border:0;color:var(--ink);font-size:22px;cursor:pointer}
+#menu{top:64px;inset-inline-start:12px;width:min(330px,calc(100% - 24px));border-radius:18px;padding:14px;display:none}
+#menu.open{display:block}
+#menu label{display:block;font-size:13px;margin:10px 0 4px;color:#ffb35c}
+#menu .btn{white-space:normal}
+#menu select,#menu input[type=number]{width:100%;padding:8px;border-radius:10px;background:rgba(30,8,2,.9);color:var(--ink);border:1px solid var(--line);font:inherit}
+#menu .btn{width:100%;margin-top:8px;text-align:center}
+.prog{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px;display:none}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3b00,#ffd34d);box-shadow:0 0 10px #ff8a00}
+.credit{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;text-align:center;line-height:1.7}
+.credit b{color:#ffd27a}
+.credit a{display:block;color:#ffb35c;font-size:12px;direction:ltr;word-break:break-all}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9;background:var(--panel);border:1px solid var(--line);
+  padding:10px 16px;border-radius:12px;display:none;font-size:14px}
+.empty{position:fixed;inset:0;display:grid;place-items:center;z-index:2;font-size:18px;opacity:.8;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="embers"></canvas>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <style>
+      .branch{fill:none;stroke:url(#barkFire);stroke-linecap:round}
+      .trunk{fill:url(#barkFire);stroke:#ffb347;stroke-width:1.5}
+      .core{fill:none;stroke:#fff1b8;stroke-linecap:round;opacity:.55}
+      .lbl{font-family:"Noto Kufi Arabic","Cairo","Tajawal","Segoe UI","Geeza Pro","Arial",sans-serif;font-weight:800;
+        fill:#fffaf0;stroke:#2a0700;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}
+      .lbl2{font-weight:600;fill:#ffe2a8}
+      .vein{fill:none;stroke:#8a2300;stroke-width:1.4;opacity:.55;stroke-linecap:round}
+      .leafshape{fill:url(#leafFire);stroke:#ffe08a;stroke-width:1.6}
+      .title{font-family:"Noto Kufi Arabic","Cairo","Tajawal","Segoe UI","Geeza Pro","Arial",sans-serif;font-weight:800;text-anchor:middle;fill:#fff3d0}
+      .dimmed .branch,.dimmed .core,.dimmed .leaf{opacity:.22;transition:opacity .25s}
+      .dimmed .hl{opacity:1!important}
+      .leaf{cursor:pointer}
+      .sel .leafshape{stroke:#fff;stroke-width:3}
+    </style>
+    <linearGradient id="barkFire" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="-1200">
+      <stop offset="0" stop-color="#7a0f00"/><stop offset=".25" stop-color="#ff2a00"/>
+      <stop offset=".6" stop-color="#ff7a00"/><stop offset="1" stop-color="#ffc83a"/>
+    </linearGradient>
+    <radialGradient id="leafFire" cx="50%" cy="62%" r="65%">
+      <stop offset="0" stop-color="#fff7c9"/><stop offset=".28" stop-color="#ffd04a"/>
+      <stop offset=".62" stop-color="#ff6a00"/><stop offset="1" stop-color="#9c1400"/>
+    </radialGradient>
+    <radialGradient id="groundGlow"><stop offset="0" stop-color="#ff5a00" stop-opacity=".55"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ember"><stop offset="0" stop-color="#fff1b0"/><stop offset=".4" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b2"><animate class="anim" attributeName="stdDeviation" values="9;13;10;15;9" dur="2.6s" repeatCount="indefinite"/></feGaussianBlur>
+      <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="leafGlow" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="a"/>
+      <feFlood flood-color="#ff6a00" flood-opacity=".95"/><feComposite in2="a" operator="in" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g id="world"><g id="ground"></g><g id="branches"></g><g id="leaves"></g></g>
+</svg>
+
+<header>
+  <div class="brand"><h1 id="title"></h1><small id="subtitle"></small></div>
+  <div class="search"><input id="q" autocomplete="off"><div id="results"></div></div>
+  <button class="btn" id="fitBtn" title="fit">⤢</button>
+  <button class="btn" id="langBtn"></button>
+  <button class="btn fire" id="menuBtn">☰</button>
+</header>
+
+<aside id="panel" class="sheet"><button class="x" id="closePanel">×</button><div id="panelBody"></div></aside>
+
+<div id="menu" class="sheet">
+  <label id="lNames"></label>
+  <select id="namesMode"></select>
+  <label id="lFx"></label>
+  <select id="fxMode"></select>
+  <button class="btn" id="defaultLeafBtn"></button>
+  <label id="lRes"></label>
+  <select id="res">
+    <option value="3840">4K — 3840 px</option>
+    <option value="7680">8K — 7680 px</option>
+    <option value="11520">12K — 11520 px</option>
+    <option value="15360" selected>16K — 15360 px</option>
+    <option value="custom">…</option>
+  </select>
+  <input type="number" id="customRes" min="1000" max="32000" step="100" value="20000" style="display:none;margin-top:6px">
+  <label id="lBg"></label>
+  <select id="bg"></select>
+  <button class="btn fire" id="pngBtn"></button>
+  <div class="prog" id="prog"><i></i></div>
+  <button class="btn" id="svgBtn"></button>
+  <button class="btn" id="jsonBtn"></button>
+  <button class="btn" id="openBtn"></button>
+  <button class="btn" id="closeFileBtn" style="display:none"></button>
+  <div class="credit"><span id="devLbl"></span> <b id="devName"></b>
+    <a href="https://github.com/tara44x-code/AL-Nasab" target="_blank" rel="noopener">github.com/tara44x-code/AL-Nasab</a></div>
+</div>
+<input type="file" id="openFile" accept=".json,application/json" hidden>
+<div id="toast"></div>
+<input type="file" id="file" accept="image/png,image/webp,image/svg+xml,image/jpeg" hidden>
+
+<script>
+const CLAN = /*__CLAN_DATA__*/null;
+/* Data source, in order: data embedded by tools/render_tree.py → a file the viewer opened earlier
+   (kept in this browser) → ?data=<url> → clan.json beside this page. */
+(async function boot(){
+  let d = CLAN, opened = false;
+  if(!d && window.name.startsWith("clan-tree-data:")){ try{ d = JSON.parse(window.name.slice(15)); opened = true; }catch(e){} }
+  if(!d){ try{ const s = localStorage.getItem("clan-tree:opened"); if(s){ d = JSON.parse(s); opened = true; } }catch(e){} }
+  if(!d){ const src = new URLSearchParams(location.search).get("data") || "clan.json";
+    try{ const r = await fetch(src); if(r.ok) d = await r.json(); }catch(e){} }
+  startApp(d, opened);
+})();
+function startApp(CLAN, OPENED){
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const T = {
+  ar:{search:"ابحث عن اسم…",lang:"EN",names:"عرض الأسماء",namesOpt:["تلقائي","الاسم العربي","الاسم الأجنبي","الاثنان معاً"],
+    fx:"التأثيرات النارية",fxOpt:["متحركة","ثابتة (أخف للهاتف)"],defaultLeaf:"🍁 تغيير الورقة لكل الشجرة (PNG)",res:"دقة الصورة للطباعة",
+    bg:"الخلفية",bgOpt:["نارية داكنة","شفافة"],png:"⬇ تنزيل صورة PNG",svg:"⬇ ملف SVG للمطابع (دقة غير محدودة)",json:"💾 حفظ البيانات (clan.json)",
+    lineage:"النسب",gen:"الجيل",sons:"الأبناء",desc:"الذرية",born:"الولادة",died:"الوفاة",notes:"ملاحظات",noSons:"لا أبناء مسجّلون",
+    members:"فرد",gens:"أجيال",changeLeaf:"تغيير الورقة (PNG)",resetLeaf:"الورقة الأصلية",branchLeaf:"تطبيق ورقته على كل ذريته",
+    leaf:"الورقة",rendering:"جارٍ رسم الصورة…",done:"تم التنزيل ✓",saved:"حُفظ في هذا المتصفح",big:"المتصفح لا يدعم هذا الحجم؛ جرّب دقة أقل أو Chrome",
+    dev:"تطوير:",devName:"مهند سات لنك",none:"لا توجد بيانات بعد — افتح ملف clan.json من القائمة ☰",open:"📂 فتح ملف clan.json",closeFile:"↺ إغلاق الملف المفتوح",badFile:"الملف ليس شجرة صالحة",bin:" بن ",founder:"الجدّ المؤسس",custom:"مخصص"},
+  en:{search:"Search a name…",lang:"ع",names:"Name display",namesOpt:["Auto","Arabic name","Latin name","Both"],
+    fx:"Fire effects",fxOpt:["Animated","Static (lighter)"],defaultLeaf:"🍁 Change leaf for whole tree (PNG)",res:"Print resolution",
+    bg:"Background",bgOpt:["Dark fire","Transparent"],png:"⬇ Download PNG",svg:"⬇ SVG for print shops (unlimited resolution)",json:"💾 Save data (clan.json)",
+    lineage:"Lineage",gen:"Generation",sons:"Sons",desc:"Descendants",born:"Born",died:"Died",notes:"Notes",noSons:"No recorded sons",
+    members:"members",gens:"generations",changeLeaf:"Change leaf (PNG)",resetLeaf:"Original leaf",branchLeaf:"Apply his leaf to all descendants",
+    leaf:"Leaf",rendering:"Rendering image…",done:"Downloaded ✓",saved:"Saved in this browser",big:"This browser can't make an image this large; try lower resolution or Chrome",
+    dev:"Developed by",devName:"Muhannad Sat Link",none:"No data yet — open a clan.json from the ☰ menu",open:"📂 Open clan.json",closeFile:"↺ Close opened file",badFile:"Not a valid clan file",bin:" son of ",founder:"Founding ancestor",custom:"Custom"}
+};
+const data = CLAN || {clan:{name:""},people:[]};
+const clan = data.clan || (data.clan = {});
+const people = data.people || [];
+const $ = id => document.getElementById(id);
+const svg = $("stage"), world = $("world"), gB = $("branches"), gL = $("leaves"), gG = $("ground");
+const SX = 104, SY = 175;
+const LEAF_D = "M0,30 C-5,24 -31,10 -29,-9 C-27,-27 -9,-35 0,-42 C9,-35 27,-27 29,-9 C31,10 5,24 0,30 Z";
+const VEIN_D = "M0,27 L0,-35 M0,10 L-15,-3 M0,-4 L15,-17 M0,-15 L-12,-26 M0,18 L13,6";
+
+/* ---------- persistence (per browser) ---------- */
+const KEY = "clan-tree:" + (clan.name || clan.name_en || "tree");
+let store = {leaf:{}, defaultLeaf:null, lang:null, names:"auto", fx:"anim"};
+try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) {}
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); return true; } catch(e) { return false; } }
+
+const state = {lang: store.lang || clan.lang || (people.some(p=>p.name && /[؀-ۿ]/.test(p.name)) ? "ar" : "en"),
+  sel:null, k:1, tx:0, ty:0};
+const t = k => T[state.lang][k];
+
+/* ---------- model ---------- */
+const byId = {}; people.forEach((p,i)=>{ byId[p.id]=p; p._i=i; });
+const kids = {}; const roots = [];
+people.forEach(p=>{ if(p.father && byId[p.father]) (kids[p.father] ||= []).push(p); else roots.push(p); });
+Object.values(kids).forEach(a=>a.sort((x,y)=>((x.order||0)-(y.order||0))||(x._i-y._i)));
+const descN = {};
+function countDesc(p){ let n=0; (kids[p.id]||[]).forEach(k=>{ n += 1 + countDesc(k); }); return descN[p.id]=n; }
+roots.forEach(countDesc);
+function ancestors(id){ const out=[]; const seen=new Set(); let p=byId[id]; while(p && !seen.has(p.id)){ seen.add(p.id); out.push(p); p=byId[p.father]; } return out; }
+const hasAr = s => /[؀-ۿ]/.test(s||"");
+function nm(p){ // name in current language
+  if(state.lang==="en") return p.name_en || p.name || p.id;
+  return p.name || p.name_en || p.id;
+}
+function labels(p){
+  let m = store.names;
+  if(m==="auto") m = state.lang==="en" ? "alt" : "main";
+  const a = p.name || p.name_en || p.id, b = p.name_en || p.name || p.id;
+  if(m==="main") return [a];
+  if(m==="alt") return [b];
+  return a===b ? [a] : [a,b];
+}
+function lineageText(id){ return ancestors(id).map(nm).join(t("bin")); }
+function leafImg(p){
+  if(Object.prototype.hasOwnProperty.call(store.leaf, p.id)) return store.leaf[p.id] || store.defaultLeaf || clan.default_leaf || null;
+  return p.leaf_image || store.defaultLeaf || clan.default_leaf || null;
+}
+const normQ = s => (s||"").replace(/[ً-ٰٟـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().trim();
+
+/* ---------- layout ---------- */
+const pos = {}; let maxDepth = 0;
+function layout(){
+  let cursor = 0;
+  const place = (p,d) => {
+    maxDepth = Math.max(maxDepth,d);
+    const ks = kids[p.id]||[];
+    let x;
+    if(!ks.length){ x = cursor; cursor += 1; }
+    else { ks.forEach(k=>place(k,d+1)); x = (pos[ks[0].id].x + pos[ks[ks.length-1].id].x)/2; }
+    pos[p.id] = {x, d};
+  };
+  roots.forEach((r,i)=>{ if(i) cursor += 1.6; place(r,0); });
+  const flip = state.lang==="ar" ? -1 : 1;   // Arabic: eldest son on the right
+  people.forEach(p=>{ const q=pos[p.id]; if(q){ q.X = flip*q.x*SX; q.Y = -(q.d*SY + (q.d>0?70:0)); } });
+}
+
+/* ---------- render ---------- */
+function E(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function render(){
+  layout();
+  gB.textContent=""; gL.textContent=""; gG.textContent="";
+  const bark = $("barkFire"); bark.setAttribute("y1", 320); bark.setAttribute("y2", -maxDepth*SY - 60);
+  // ground glow + trunks + roots
+  roots.forEach(r=>{
+    const {X,Y} = pos[r.id]; const w = 10 + 3.2*Math.sqrt(descN[r.id]+1);
+    E("ellipse",{cx:X,cy:Y+250,rx:Math.max(260,w*14),ry:60,fill:"url(#groundGlow)"},gG);
+    const wt=w*1.1, wb=w*2.8, yb=Y+250;
+    E("path",{class:"trunk",d:`M${X-wt/2},${Y+28} C${X-wt/2},${Y+120} ${X-wb/2+wb*.12},${yb-60} ${X-wb/2},${yb} L${X+wb/2},${yb} C${X+wb/2-wb*.15},${yb-70} ${X+wt/2},${Y+110} ${X+wt/2},${Y+28} Z`},gB);
+    for(const s of [-1,1]) for(const f of [.55,1,1.6]){
+      E("path",{class:"branch",d:`M${X+s*wb*.3},${yb-12} C${X+s*w*1.4*f},${yb+6} ${X+s*w*2.8*f},${yb+14} ${X+s*w*4.4*f},${yb+30+f*12}`,"stroke-width":(w*.55/f).toFixed(1)},gB);
+    }
+    E("path",{class:"core",d:`M${X},${yb-6} C${X-w*.15},${Y+170} ${X+w*.1},${Y+100} ${X},${Y+30}`,"stroke-width":w*.3},gB);
+  });
+  // branches
+  people.forEach(p=>{
+    const f = byId[p.father]; if(!f || !pos[p.id]) return;
+    const a = pos[f.id], b = pos[p.id];
+    const w = 2.6 + 2.5*Math.sqrt(descN[p.id]+1);
+    const y0 = a.Y - 30*(a.d===0?1.45:a.d===1?1.2:1), y1 = b.Y + 30*(b.d===1?1.2:1);
+    const my = (y0+y1)/2;
+    const d = `M${a.X},${y0} C${a.X},${my+25} ${b.X},${my+35} ${b.X},${y1}`;
+    E("path",{class:"branch","data-id":p.id,d,"stroke-width":w},gB);
+    E("path",{class:"core","data-id":p.id,d,"stroke-width":Math.max(1,w*.3)},gB);
+  });
+  // leaves
+  people.forEach(p=>{
+    const q = pos[p.id]; if(!q) return;
+    const f = byId[p.father];
+    const sc = q.d===0 ? 1.45 : q.d===1 ? 1.2 : 1;
+    const ang = f ? Math.max(-24, Math.min(24, (q.X - pos[f.id].X)/9)) : 0;
+    const g = E("g",{class:"leaf","data-id":p.id,transform:`translate(${q.X},${q.Y})`},gL);
+    const inner = E("g",{transform:`rotate(${ang.toFixed(1)}) scale(${sc})`, filter:"url(#leafGlow)"},g);
+    const img = leafImg(p);
+    if(img){ const im = E("image",{x:-36,y:-44,width:72,height:76,preserveAspectRatio:"xMidYMid meet"},inner);
+      im.setAttribute("href",img); im.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",img); }
+    else { E("path",{class:"leafshape",d:LEAF_D},inner); E("path",{class:"vein",d:VEIN_D},inner); }
+    const L = labels(p);
+    L.forEach((s,i)=>{
+      const len = [...s].length; let fs = (len>6 ? Math.max(9.5, 15*6/len) : 15)*sc*(i?0.75:1);
+      const y = L.length>1 ? (i? 13*sc : -5*sc) : 0;
+      const tx = E("text",{class:"lbl"+(i?" lbl2":""),x:0,y,"font-size":fs.toFixed(1),"stroke-width":(fs/3.6).toFixed(1)},g);
+      tx.textContent = s;
+    });
+  });
+  gB.setAttribute("filter", "url(#glow)");
+  applySelection();
+}
+
+/* ---------- view (pan / zoom) ---------- */
+function apply(){ world.setAttribute("transform",`translate(${state.tx},${state.ty}) scale(${state.k})`); }
+function headerH(){ return document.querySelector("header").offsetHeight; }
+function fit(){
+  const bb = world.getBBox(); if(!bb.width) return;
+  const W = innerWidth, H = innerHeight - headerH();
+  const k = Math.min(W/(bb.width+80), H/(bb.height+80), 2.2);
+  state.k = k; state.tx = W/2 - (bb.x+bb.width/2)*k; state.ty = headerH() + H/2 - (bb.y+bb.height/2)*k; apply();
+}
+function animateTo(k,tx,ty){
+  const s={k:state.k,tx:state.tx,ty:state.ty}, t0=performance.now();
+  const step=now=>{ const u=Math.min(1,(now-t0)/380), e=1-Math.pow(1-u,3);
+    state.k=s.k+(k-s.k)*e; state.tx=s.tx+(tx-s.tx)*e; state.ty=s.ty+(ty-s.ty)*e; apply(); if(u<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function focus(id){
+  const q=pos[id]; if(!q) return; const k=Math.max(state.k,1);
+  const small = innerWidth<=640;
+  const cx = small ? innerWidth/2 : (state.lang==="ar" ? (innerWidth+380)/2 : (innerWidth-380)/2);
+  const cy = small ? headerH() + (innerHeight*0.38-headerH())/2 + 40 : innerHeight*0.5;
+  animateTo(k, cx - q.X*k, cy - q.Y*k);
+}
+const ptr = new Map(); let drag=null, pinch=null, moved=false, downLeaf=null;
+svg.addEventListener("pointerdown",e=>{
+  svg.setPointerCapture(e.pointerId); ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===1){ moved=false; downLeaf=e.target.closest(".leaf"); drag={x:e.clientX,y:e.clientY,tx:state.tx,ty:state.ty}; }
+  if(ptr.size===2){ const [a,b]=[...ptr.values()]; moved=true;
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:state.k,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,tx:state.tx,ty:state.ty}; }
+});
+svg.addEventListener("pointermove",e=>{
+  if(!ptr.has(e.pointerId)) return; ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===2 && pinch){ const [a,b]=[...ptr.values()];
+    const k=Math.max(.03,Math.min(6,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));
+    const wx=(pinch.cx-pinch.tx)/pinch.k, wy=(pinch.cy-pinch.ty)/pinch.k, cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+    state.k=k; state.tx=cx-wx*k; state.ty=cy-wy*k; apply(); }
+  else if(ptr.size===1 && drag){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>6) moved=true; if(moved){ state.tx=drag.tx+dx; state.ty=drag.ty+dy; apply(); } }
+});
+function up(e){
+  if(!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId);
+  if(ptr.size===0){ if(!moved){ if(downLeaf) select(downLeaf.dataset.id); } drag=null; pinch=null; }
+  else if(ptr.size===1){ const [a]=[...ptr.values()]; drag={x:a.x,y:a.y,tx:state.tx,ty:state.ty}; pinch=null; }
+}
+svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
+svg.addEventListener("wheel",e=>{ e.preventDefault();
+  const k=Math.max(.03,Math.min(6,state.k*Math.exp(-e.deltaY*.0015)));
+  const wx=(e.clientX-state.tx)/state.k, wy=(e.clientY-state.ty)/state.k;
+  state.k=k; state.tx=e.clientX-wx*k; state.ty=e.clientY-wy*k; apply(); },{passive:false});
+
+/* ---------- selection & panel ---------- */
+function applySelection(){
+  world.classList.toggle("dimmed", !!state.sel);
+  world.querySelectorAll(".hl,.sel").forEach(e=>e.classList.remove("hl","sel"));
+  if(!state.sel) return;
+  const ids = new Set(ancestors(state.sel).map(p=>p.id)); (kids[state.sel]||[]).forEach(k=>ids.add(k.id));
+  world.querySelectorAll("[data-id]").forEach(e=>{ if(ids.has(e.dataset.id)) e.classList.add("hl");
+    if(e.dataset.id===state.sel && e.classList.contains("leaf")) e.classList.add("sel"); });
+}
+function H(tag, props, ...ch){ const e=document.createElement(tag); Object.assign(e, props||{}); ch.flat().forEach(c=>c!=null&&e.append(c)); return e; }
+function select(id){
+  const p = byId[id]; if(!p) return; state.sel = id; applySelection();
+  const body = $("panelBody"); body.textContent="";
+  const other = state.lang==="en" ? (p.name_en && p.name ? p.name : "") : (p.name && p.name_en ? p.name_en : "");
+  body.append(H("h2",{textContent:nm(p)}));
+  if(other) body.append(H("div",{className:"alt",textContent:other}));
+  if(p.title) body.append(H("span",{className:"badge",textContent:p.title}));
+  if(!p.father) body.append(H("span",{className:"badge",textContent:t("founder")}));
+  body.append(H("h3",{textContent:t("lineage")}));
+  const lin = H("div",{className:"lineage"});
+  ancestors(id).forEach((a,i)=>{ if(i) lin.append(t("bin"));
+    lin.append(i ? H("a",{textContent:nm(a),onclick:()=>{select(a.id);focus(a.id);}}) : H("b",{textContent:nm(a)})); });
+  body.append(lin);
+  const kv = H("div",{className:"kv"});
+  const add=(k,v)=>{ if(v!==undefined && v!==null && v!=="") kv.append(H("b",{textContent:k}),H("span",{textContent:String(v)})); };
+  add(t("gen"), pos[id] ? pos[id].d+1 : ""); add(t("sons"), (kids[id]||[]).length); add(t("desc"), descN[id]||0);
+  add(t("born"), p.born); add(t("died"), p.died);
+  body.append(kv);
+  if(p.notes){ body.append(H("h3",{textContent:t("notes")}), H("div",{textContent:p.notes,style:"white-space:pre-wrap;font-size:14px;line-height:1.7"})); }
+  body.append(H("h3",{textContent:t("sons")}));
+  const row = H("div",{className:"row"});
+  (kids[id]||[]).forEach(k=>row.append(H("button",{className:"chip",textContent:nm(k),onclick:()=>{select(k.id);focus(k.id);}})));
+  if(!(kids[id]||[]).length) row.append(H("span",{textContent:t("noSons"),style:"opacity:.6;font-size:13px"}));
+  body.append(row);
+  body.append(H("h3",{textContent:t("leaf")}));
+  const prev = document.createElementNS(NS,"svg"); prev.setAttribute("viewBox","-40 -48 80 84");
+  const img = leafImg(p);
+  if(img){ const im=E("image",{x:-36,y:-44,width:72,height:76,preserveAspectRatio:"xMidYMid meet"},prev); im.setAttribute("href",img); }
+  else { E("path",{d:LEAF_D,fill:"url(#leafFire)",stroke:"#ffe08a","stroke-width":1.6},prev); }
+  const btns = H("div",{className:"row"},
+    H("button",{className:"btn",textContent:t("changeLeaf"),onclick:()=>pickLeaf(src=>{store.leaf[id]=src; afterLeafChange();})}),
+    H("button",{className:"btn",textContent:t("resetLeaf"),onclick:()=>{ store.leaf[id]=""; if(!p.leaf_image) delete store.leaf[id]; afterLeafChange(); }}));
+  if(descN[id]) btns.append(H("button",{className:"btn",textContent:t("branchLeaf"),onclick:()=>{
+    const src = leafImg(p) || ""; const walk=q=>(kids[q]||[]).forEach(k=>{ store.leaf[k.id]=src; walk(k.id); }); walk(id); afterLeafChange(); }}));
+  body.append(H("div",{className:"leafbox"},prev,btns));
+  $("panel").classList.add("open");
+}
+function closePanel(){ $("panel").classList.remove("open"); state.sel=null; applySelection(); }
+$("closePanel").onclick = closePanel;
+function afterLeafChange(){ const s=state.sel; render(); if(s) select(s); toast(persist() ? t("saved") : "⚠ localStorage"); }
+
+/* ---------- leaf image upload (downscaled, keeps transparency) ---------- */
+let pickCb=null;
+function pickLeaf(cb){ pickCb=cb; $("file").value=""; $("file").click(); }
+$("file").onchange = e=>{
+  const f=e.target.files[0]; if(!f||!pickCb) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    if(f.type==="image/svg+xml"){ pickCb(r.result); return; }
+    const im=new Image(); im.onload=()=>{ const M=512, s=Math.min(1,M/Math.max(im.width,im.height));
+      const c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height); pickCb(c.toDataURL("image/png")); };
+    im.src=r.result; };
+  r.readAsDataURL(f);
+};
+
+/* ---------- search ---------- */
+$("q").addEventListener("input",()=>{
+  const q=normQ($("q").value), box=$("results"); box.textContent="";
+  if(!q){ box.style.display="none"; return; }
+  const hits=people.filter(p=>normQ(p.name).includes(q)||normQ(p.name_en).includes(q)).slice(0,12);
+  hits.forEach(p=>box.append(H("button",{onclick:()=>{ box.style.display="none"; $("q").blur(); select(p.id); focus(p.id); }},
+    nm(p), H("small",{textContent:ancestors(p.id).slice(0,5).map(nm).join(t("bin"))}))));
+  box.style.display = hits.length ? "block" : "none";
+});
+
+/* ---------- embers ---------- */
+const cv=$("embers"), cx=cv.getContext("2d"); let parts=[], running=false;
+function sizeCv(){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; }
+function spawn(){ return {x:Math.random()*cv.width, y:cv.height+Math.random()*cv.height*.3, vx:(Math.random()-.5)*.6*devicePixelRatio,
+  vy:-(0.6+Math.random()*1.6)*devicePixelRatio, r:(0.8+Math.random()*2.4)*devicePixelRatio, life:1, h:15+Math.random()*30}; }
+function tick(){
+  if(!running) return;
+  cx.clearRect(0,0,cv.width,cv.height); cx.globalCompositeOperation="lighter";
+  while(parts.length<90) parts.push(spawn());
+  parts.forEach(p=>{ p.x+=p.vx+Math.sin(p.y/40)*.3; p.y+=p.vy; p.life-=.0035;
+    const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4); g.addColorStop(0,`hsla(${p.h+20},100%,75%,${p.life})`);
+    g.addColorStop(.4,`hsla(${p.h},100%,55%,${p.life*.6})`); g.addColorStop(1,"hsla(10,100%,50%,0)");
+    cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,p.r*4,0,7); cx.fill(); });
+  parts=parts.filter(p=>p.life>0&&p.y>-20);
+  requestAnimationFrame(tick);
+}
+function setFx(){
+  const anim = store.fx==="anim";
+  try{ anim ? svg.unpauseAnimations() : svg.pauseAnimations(); }catch(e){}
+  if(anim && !running){ running=true; requestAnimationFrame(tick); }
+  if(!anim){ running=false; cx.clearRect(0,0,cv.width,cv.height); }
+}
+
+/* ---------- export ---------- */
+// Inside a claude.ai artifact, plain downloads are blocked: use the platform's downloads capability when present.
+let dlCap = null;
+try { if(window.claude && claude.use) claude.use("downloads").then(d=>{ dlCap=d; }).catch(()=>{}); } catch(e) {}
+async function download(blob, name){
+  if(dlCap){ try { await dlCap.save({filename:name, data:blob}); return; }
+    catch(e){ if(e && e.code==="declined") return; if(e && !["unavailable","not_granted","capability_disabled","capability_removed","host_unavailable"].includes(e.code)){ toast(e.message||e.code); return; } } }
+  plainDownload(blob, name);
+}
+function plainDownload(blob, name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+function fname(ext){ return ((clan.name_en||clan.name||"clan-tree").replace(/[\\/:*?"<>|\s]+/g,"-")) + ext; }
+function exportSVGString(bg){
+  // returns {str with __VB__/__W__/__H__ placeholders, box}
+  const prevSel=state.sel; state.sel=null; applySelection();
+  const bb = world.getBBox();
+  const pad = 90, titleH = Math.max(180, bb.width*0.07);
+  const box = {x:bb.x-pad, y:bb.y-pad-titleH, w:bb.width+2*pad, h:bb.height+2*pad+titleH};
+  const c = svg.cloneNode(true);
+  c.removeAttribute("id"); c.removeAttribute("style");
+  c.querySelectorAll("animate").forEach(a=>a.remove());
+  const w = c.querySelector("#world"); w.removeAttribute("transform"); w.removeAttribute("class");
+  const back = document.createElementNS(NS,"g");
+  if(bg==="dark"){
+    const rg = E("radialGradient",{id:"bgFire",cx:"50%",cy:"100%",r:"95%",fx:"50%",fy:"100%"});
+    [["0","#4a1000"],[".42","#1a0502"],[".75","#060101"],["1","#030000"]].forEach(([o,col])=>E("stop",{offset:o,"stop-color":col},rg));
+    c.querySelector("defs").appendChild(rg);
+    E("rect",{x:box.x-5,y:box.y-5,width:box.w+10,height:box.h+10,fill:"url(#bgFire)"},back);
+    let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+    const n=Math.min(500, Math.round(box.w*box.h/45000));
+    for(let i=0;i<n;i++){ const r=1.5+rnd()*4.5; E("circle",{cx:box.x+rnd()*box.w, cy:box.y+box.h*(0.15+0.85*Math.pow(rnd(),0.6)), r:r*3, fill:"url(#ember)", opacity:(0.35+rnd()*0.6).toFixed(2)},back); }
+  }
+  const title = clan[state.lang==="en"?"name_en":"name"] || clan.name || clan.name_en || "";
+  const fs = titleH*0.42;
+  const tt = E("text",{class:"title",x:box.x+box.w/2,y:box.y+titleH*0.55,"font-size":fs.toFixed(0),filter:"url(#glow)"},back); tt.textContent=title;
+  const st = E("text",{class:"title",x:box.x+box.w/2,y:box.y+titleH*0.55+fs*0.75,"font-size":(fs*0.32).toFixed(0),fill:"#ffcf8a",opacity:".85"},back);
+  st.textContent = `${people.length} ${t("members")} · ${maxDepth+1} ${t("gens")}`;
+  w.parentNode.insertBefore(back, w);
+  c.setAttribute("preserveAspectRatio","none"); c.setAttribute("viewBox","__VB__"); c.setAttribute("width","__W__"); c.setAttribute("height","__H__");
+  c.setAttribute("xmlns","http://www.w3.org/2000/svg"); c.setAttribute("xmlns:xlink","http://www.w3.org/1999/xlink");
+  c.setAttribute("direction", state.lang==="ar"?"rtl":"ltr");
+  const str = new XMLSerializer().serializeToString(c);
+  state.sel=prevSel; applySelection();
+  return {str, box};
+}
+function exportSVG(){
+  const {str, box} = exportSVGString($("bg").value==="none"?"none":"dark");
+  const out = str.replace("__VB__",`${box.x} ${box.y} ${box.w} ${box.h}`).replace('"__W__"',`"${Math.round(box.w)}"`).replace('"__H__"',`"${Math.round(box.h)}"`);
+  download(new Blob([out],{type:"image/svg+xml"}), fname(".svg"));
+}
+const CRC = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function chunk(type, data){ const o=new Uint8Array(12+data.length), dv=new DataView(o.buffer);
+  dv.setUint32(0,data.length); for(let i=0;i<4;i++) o[4+i]=type.charCodeAt(i); o.set(data,8);
+  dv.setUint32(8+data.length, crc32(o.subarray(4,8+data.length))); return o; }
+function loadImg(url){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=url; }); }
+async function exportPNG(longSide, bg){
+  bg = bg || $("bg").value; longSide = Math.round(longSide);
+  const prog=$("prog"), bar=prog.querySelector("i"); prog.style.display="block"; bar.style.width="0";
+  toast(t("rendering"));
+  await new Promise(r=>setTimeout(r,30));
+  const {str, box} = exportSVGString(bg==="none"?"none":"dark");
+  const scale = longSide/Math.max(box.w, box.h);
+  const W = Math.round(box.w*scale), Hh = Math.round(box.h*scale);
+  const stripH = Math.max(64, Math.min(4096, Math.floor(8e6/W)));     // keeps each canvas under mobile limits
+  const canvas=document.createElement("canvas"); canvas.width=W; canvas.height=Math.min(stripH,Hh);
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  const renderStrip = async (y0,h)=>{
+    const vb = `${box.x} ${box.y + y0/scale} ${box.w} ${h/scale}`;
+    const s = str.replace("__VB__",vb).replace('"__W__"',`"${W}"`).replace('"__H__"',`"${h}"`);
+    const url = URL.createObjectURL(new Blob([s],{type:"image/svg+xml"}));
+    try{ const im = await loadImg(url); ctx.clearRect(0,0,W,canvas.height); ctx.drawImage(im,0,0,W,h); return ctx.getImageData(0,0,W,h); }
+    finally{ URL.revokeObjectURL(url); }
+  };
+  try{
+    let blob;
+    if(typeof CompressionStream==="undefined"){
+      if(W*Hh>16e6) throw new Error("big");
+      canvas.height=Hh; const d=await renderStrip(0,Hh); ctx.putImageData(d,0,0);
+      blob = await new Promise(r=>canvas.toBlob(r,"image/png"));
+    } else {
+      const cs=new CompressionStream("deflate"), wr=cs.writable.getWriter(), parts=[];
+      const reading=(async()=>{ const rd=cs.readable.getReader(); for(;;){ const {value,done}=await rd.read(); if(done) break; parts.push(chunk("IDAT",value)); } })();
+      const row=W*4;
+      for(let y0=0;y0<Hh;y0+=stripH){
+        const h=Math.min(stripH,Hh-y0); const img=await renderStrip(y0,h);
+        const buf=new Uint8Array(h*(row+1));
+        for(let r=0;r<h;r++){ buf[r*(row+1)]=0; buf.set(img.data.subarray(r*row,(r+1)*row), r*(row+1)+1); }
+        await wr.write(buf); bar.style.width = (100*(y0+h)/Hh).toFixed(1)+"%";
+        await new Promise(r=>setTimeout(r,0));
+      }
+      await wr.close(); await reading;
+      const ih=new Uint8Array(13), dv=new DataView(ih.buffer); dv.setUint32(0,W); dv.setUint32(4,Hh); ih[8]=8; ih[9]=6;
+      const ph=new Uint8Array(9), dp=new DataView(ph.buffer); dp.setUint32(0,11811); dp.setUint32(4,11811); ph[8]=1; // 300 dpi
+      blob = new Blob([new Uint8Array([137,80,78,71,13,10,26,10]), chunk("IHDR",ih), chunk("pHYs",ph), ...parts, chunk("IEND",new Uint8Array(0))],{type:"image/png"});
+    }
+    const label = longSide>=15000 ? "16K" : longSide>=11000 ? "12K" : longSide>=7000 ? "8K" : longSide>=3500 ? "4K" : longSide+"px";
+    download(blob, fname(`-${label}-${W}x${Hh}.png`));
+    toast(t("done")+`  ${W}×${Hh}`);
+    window.__lastExport = {width:W, height:Hh, bytes:blob.size};
+    return window.__lastExport;
+  } catch(e){ console.error(e); toast(t("big")); throw e; }
+  finally{ setTimeout(()=>{ prog.style.display="none"; }, 1500); }
+}
+function exportJSON(){
+  const out = JSON.parse(JSON.stringify(data, (k,v)=> k==="_i" ? undefined : v));
+  out.people.forEach(p=>{ if(Object.prototype.hasOwnProperty.call(store.leaf,p.id)){ if(store.leaf[p.id]) p.leaf_image=store.leaf[p.id]; else delete p.leaf_image; } });
+  if(store.defaultLeaf) out.clan.default_leaf = store.defaultLeaf;
+  download(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}), "clan.json");
+}
+
+/* ---------- chrome / i18n ---------- */
+function toast(s){ const e=$("toast"); e.textContent=s; e.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>e.style.display="none",2600); }
+function fillSelect(sel, labels, values, cur){ sel.textContent=""; labels.forEach((l,i)=>{ const o=H("option",{value:values[i],textContent:l}); if(values[i]===cur) o.selected=true; sel.append(o); }); }
+function i18n(){
+  document.documentElement.lang = state.lang; document.documentElement.dir = state.lang==="ar" ? "rtl" : "ltr";
+  const title = (state.lang==="en" ? clan.name_en : clan.name) || clan.name || clan.name_en || "";
+  $("title").textContent = title; document.title = title || "Clan Tree";
+  $("subtitle").textContent = people.length ? `${people.length} ${t("members")} · ${maxDepth+1} ${t("gens")}` : t("none");
+  $("q").placeholder=t("search"); $("langBtn").textContent=t("lang");
+  $("lNames").textContent=t("names"); fillSelect($("namesMode"), t("namesOpt"), ["auto","main","alt","both"], store.names);
+  $("lFx").textContent=t("fx"); fillSelect($("fxMode"), t("fxOpt"), ["anim","static"], store.fx);
+  $("lRes").textContent=t("res"); $("res").options[4].textContent = t("custom")+"…";
+  $("lBg").textContent=t("bg"); fillSelect($("bg"), t("bgOpt"), ["dark","none"], $("bg").value||"dark");
+  $("devLbl").textContent=t("dev"); $("devName").textContent=t("devName");
+  $("defaultLeafBtn").textContent=t("defaultLeaf"); $("openBtn").textContent=t("open"); $("closeFileBtn").textContent=t("closeFile");
+  $("closeFileBtn").style.display = OPENED ? "block" : "none"; $("pngBtn").textContent=t("png"); $("svgBtn").textContent=t("svg"); $("jsonBtn").textContent=t("json");
+}
+$("langBtn").onclick=()=>{ state.lang = state.lang==="ar" ? "en" : "ar"; store.lang=state.lang; persist(); i18n(); render(); fit(); if(state.sel) select(state.sel); };
+$("menuBtn").onclick=()=>$("menu").classList.toggle("open");
+$("fitBtn").onclick=()=>{ fit(); };
+$("namesMode").onchange=e=>{ store.names=e.target.value; persist(); render(); };
+$("fxMode").onchange=e=>{ store.fx=e.target.value; persist(); setFx(); };
+$("res").onchange=e=>{ $("customRes").style.display = e.target.value==="custom" ? "block" : "none"; };
+$("defaultLeafBtn").onclick=()=>pickLeaf(src=>{ store.defaultLeaf=src; afterLeafChange(); });
+$("pngBtn").onclick=()=>{ const v=$("res").value; const L = v==="custom" ? Math.min(32000,Math.max(1000,+$("customRes").value||15360)) : +v; exportPNG(L).catch(()=>{}); };
+$("openBtn").onclick=()=>{ $("openFile").value=""; $("openFile").click(); };
+$("openFile").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ let d; try{ d=JSON.parse(r.result); if(!Array.isArray(d.people)) throw 0; }catch(err){ toast(t("badFile")); return; }
+    try{ localStorage.setItem("clan-tree:opened", JSON.stringify(d)); location.reload(); }
+    catch(err){ document.body.querySelectorAll(".empty").forEach(x=>x.remove()); window.name = "clan-tree-data:" + JSON.stringify(d); location.reload(); } };
+  r.readAsText(f); };
+$("closeFileBtn").onclick=()=>{ window.name=""; try{ localStorage.removeItem("clan-tree:opened"); }catch(e){} location.reload(); };
+$("svgBtn").onclick=exportSVG; $("jsonBtn").onclick=exportJSON;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closePanel(); $("menu").classList.remove("open"); } });
+addEventListener("resize",()=>{ sizeCv(); });
+
+window.ClanTree = {exportPNG, exportSVG, exportJSON, select, focus, fit, setLang:l=>{ state.lang=l; i18n(); render(); fit(); }};
+
+/* ---------- boot ---------- */
+sizeCv(); render(); i18n(); fit(); setFx();
+if(!people.length) document.body.append(H("div",{className:"empty",textContent:t("none")}));
+}
+</script>
+</body>
+</html>
