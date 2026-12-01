@@ -40,6 +40,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:8px;align-
 #panel{top:70px;bottom:12px;inset-inline-end:12px;width:min(360px,calc(100% - 24px));border-radius:18px;padding:16px;
   transform:translateX(calc(-1 * var(--dir) * 120%))}
 html[dir=rtl] #panel{--dir:1} html[dir=ltr] #panel{--dir:-1}
+#panel:not(.open){visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
 #panel.open{transform:none}
 @media (max-width:640px){#panel{top:auto;inset-inline:0;bottom:0;width:100%;max-height:62vh;border-radius:20px 20px 0 0;transform:translateY(110%)}}
 #panel h2{margin:0 0 2px;font-size:24px;color:#fff1c4;text-shadow:0 0 10px #ff8a00}
@@ -596,7 +597,8 @@ $("openFile").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=ne
 $("closeFileBtn").onclick=()=>{ window.name=""; try{ localStorage.removeItem("clan-tree:opened"); }catch(e){} location.reload(); };
 $("svgBtn").onclick=exportSVG; $("jsonBtn").onclick=exportJSON;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closePanel(); $("menu").classList.remove("open"); } });
-addEventListener("resize",()=>{ sizeCv(); });
+let touched=false; svg.addEventListener("pointerdown",()=>{touched=true;}); svg.addEventListener("wheel",()=>{touched=true;},{passive:true});
+addEventListener("resize",()=>{ sizeCv(); if(!touched && !state.sel) fit(); });
 
 window.ClanTree = {exportPNG, exportSVG, exportJSON, select, focus, fit, setLang:l=>{ state.lang=l; i18n(); render(); fit(); }};
 
