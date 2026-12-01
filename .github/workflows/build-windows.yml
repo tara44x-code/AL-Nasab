@@ -1,0 +1,55 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+    paths: ["desktop/**", ".github/workflows/build-windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build installer and portable exe
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win nsis portable --x64 --publish never
+
+      - name: Read version
+        id: v
+        shell: bash
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nasab-Windows-${{ steps.v.outputs.version }}
+          path: desktop/dist/*.exe
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: نَسَب Nasab ${{ steps.v.outputs.version }}
+          make_latest: true
+          body: |
+            **نَسَب — برنامج شجرة النسب للقبائل والعشائر (ويندوز)**
+
+            - `Nasab-Setup-${{ steps.v.outputs.version }}.exe` — برنامج التثبيت (مستحسن)
+            - `Nasab-Portable-${{ steps.v.outputs.version }}.exe` — نسخة تعمل بدون تثبيت
+
+            تطوير: مهند سات لنك — https://github.com/tara44x-code/AL-Nasab
+          files: desktop/dist/*.exe

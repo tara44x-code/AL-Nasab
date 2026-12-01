@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' data: blob:">
+<title>نَسَب · Nasab</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-night">
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<!-- lock screen -->
+<div id="lock" class="lock" hidden>
+  <form id="lockForm" class="lock-card">
+    <div class="logo-big" aria-hidden="true"></div>
+    <h1 data-t="appName"></h1>
+    <p data-t="lockedMsg"></p>
+    <input type="password" id="lockPass" autocomplete="current-password" required>
+    <button class="btn fire" type="submit" data-t="unlock"></button>
+    <p class="err" id="lockErr" hidden data-t="wrongPass"></p>
+  </form>
+</div>
+
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b data-t="appName"></b><small id="crumbs"></small></div></div>
+  <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" autocomplete="off"><div id="results" class="pop" hidden></div></div>
+  <div class="tools">
+    <button class="btn fire" id="addRootBtn"><svg class="ic"><use href="#i-plus"/></svg><span data-t="add"></span></button>
+    <button class="btn icon" id="undoBtn" data-tip="undo"><svg class="ic"><use href="#i-undo"/></svg></button>
+    <button class="btn icon" id="redoBtn" data-tip="redo"><svg class="ic"><use href="#i-redo"/></svg></button>
+    <button class="btn icon" id="fitBtn" data-tip="fit"><svg class="ic"><use href="#i-fit"/></svg></button>
+    <button class="btn icon" id="kinBtn" data-tip="kinship"><svg class="ic"><use href="#i-link"/></svg></button>
+    <button class="btn icon" id="statsBtn" data-tip="stats"><svg class="ic"><use href="#i-chart"/></svg></button>
+    <button class="btn" id="printBtn"><svg class="ic"><use href="#i-print"/></svg><span data-t="print"></span></button>
+    <button class="btn icon" id="settingsBtn" data-tip="settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <button class="btn icon" id="langBtn"><span id="langLbl"></span></button>
+  </div>
+</header>
+
+<div class="main">
+  <nav class="side" id="side">
+    <div class="side-h"><b data-t="structure"></b><button class="btn tiny" id="viewAllBtn" data-t="viewAll"></button></div>
+    <div id="outline" class="outline"></div>
+  </nav>
+
+  <section class="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+      <defs>
+        <style>
+          .lbl{font-family:"Segoe UI","Tahoma","Noto Kufi Arabic","Arial",sans-serif;font-weight:800;fill:#fffaf0;stroke:#1c0d04;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}
+          .lbl2{font-weight:600;fill:#ffe7b8}
+          .paper .lbl{fill:#20140a;stroke:#fff8ec}
+          .paper .lbl2{fill:#5a3b1c}
+          #g-rim{fill:none;stroke-width:1.5;stroke-linejoin:round;opacity:.85}
+          .rim-neon #g-rim{stroke-width:2.2;opacity:1}
+          #g-rim path.hl{stroke-width:3}
+          .med{fill:#140805;stroke-width:3}
+          .paper .med{fill:#fffaf0}
+          .med-halo{fill:none;stroke-width:1.2;opacity:.55;stroke-dasharray:3 5}
+          .med-in{fill:none;stroke-width:1;opacity:.6}
+          .med-lvl{font-family:"Segoe UI","Tahoma",sans-serif;font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+          .med-name{font-family:"Segoe UI","Tahoma",sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:middle;fill:#fff6e0}
+          .paper .med-name{fill:#2a1a0c}
+          .med-alt{font-family:"Segoe UI","Tahoma",sans-serif;font-size:10px;text-anchor:middle;dominant-baseline:middle;fill:#e9cfa6}
+          .leafbody.neon{filter:drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 12px var(--glow))}
+          .pngleaf.glow{filter:drop-shadow(0 0 8px var(--neon,#ff6a00))}
+          .photo-ring{fill:none;stroke:#fff3d6;stroke-width:2}
+          .dead-dot{fill:#1b1b1b;stroke:#d7d7d7;stroke-width:1.5}
+          .node{cursor:pointer}
+          .node.sel .lb,.node.sel .med{stroke:#fff;stroke-width:3}
+          .dim{opacity:.18}
+          .ground{opacity:.9}
+        </style>
+        <linearGradient id="barkGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#2e2015"/><stop offset=".4" stop-color="#6e5038"/><stop offset=".7" stop-color="#4f3724"/><stop offset="1" stop-color="#23170e"/>
+        </linearGradient>
+        <filter id="barkTex" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035 0.22" numOctaves="3" seed="4" result="n"/>
+          <feDiffuseLighting in="n" surfaceScale="2.2" lighting-color="#d9b48c" result="lit"><feDistantLight azimuth="215" elevation="38"/></feDiffuseLighting>
+          <feComposite in="lit" in2="SourceGraphic" operator="arithmetic" k1="1.5" k2="0.12" k3="0" k4="0" result="mul"/>
+          <feComposite in="mul" in2="SourceAlpha" operator="in"/>
+        </filter>
+        <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="a"/>
+          <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="ground"><stop offset="0" stop-color="var(--neon,#ff6a00)" stop-opacity=".45"/><stop offset="1" stop-color="var(--neon,#ff6a00)" stop-opacity="0"/></radialGradient>
+        <g id="leaf-defs"></g>
+      </defs>
+      <g id="world">
+        <g id="g-trunk"></g><g id="g-twigs"></g><g id="g-branches"></g><g id="g-rim" filter="url(#neonGlow)"></g><g id="g-nodes"></g>
+      </g>
+    </svg>
+    <div id="empty" class="empty" hidden>
+      <div class="logo-big" aria-hidden="true"></div>
+      <h2 data-t="emptyTitle"></h2>
+      <p data-t="emptyText"></p>
+      <div class="row center">
+        <button class="btn fire" data-add-root="tribe" data-t="addTribe"></button>
+        <button class="btn" data-add-root="clan" data-t="addClan"></button>
+        <button class="btn" data-add-root="person" data-t="addGrand"></button>
+        <button class="btn" id="importBtnEmpty" data-t="import"></button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" hidden></aside>
+</div>
+
+<footer class="status">
+  <span id="counts"></span>
+  <span id="saveState"></span>
+</footer>
+
+<div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><button class="x" id="modalX" aria-label="close">×</button><div id="modalBody"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<script src="js/leaves.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/store.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

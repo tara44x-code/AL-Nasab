@@ -6,3 +6,5 @@ __pycache__/
 *.svg
 my-tree.html
 .DS_Store
+desktop/node_modules/
+desktop/dist/

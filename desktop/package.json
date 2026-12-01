@@ -1,0 +1,57 @@
+{
+  "name": "nasab",
+  "productName": "Nasab",
+  "version": "1.0.0",
+  "description": "نَسَب — برنامج شجرة النسب للقبائل والعشائر",
+  "author": "Muhannad Sat Link",
+  "license": "MIT",
+  "homepage": "https://github.com/tara44x-code/AL-Nasab",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.muhannadsatlink.nasab",
+    "productName": "Nasab",
+    "copyright": "© 2026 مهند سات لنك — Muhannad Sat Link",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "نَسَب Nasab",
+      "artifactName": "Nasab-Setup-${version}.exe",
+      "installerLanguages": [
+        "ar_SA",
+        "en_US"
+      ],
+      "language": "1025"
+    },
+    "portable": {
+      "artifactName": "Nasab-Portable-${version}.exe"
+    }
+  }
+}
