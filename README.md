@@ -2,7 +2,7 @@
 
 # 🔥 نَسَب · Nasab
 
-**شجرة العشيرة بلمسة نار ونيون — تفاعلية، ثنائية اللغة، وجاهزة للطباعة حتى 16K**
+**برنامج ويندوز لشجرة نسب القبائل والعشائر — بلمسة نار ونيون، ثنائي اللغة، وجاهز للطباعة حتى 16K**
 
 **A fiery-neon, bilingual (Arabic / English) clan & family tree — interactive, offline, print-ready up to 16K**
 
@@ -11,38 +11,46 @@
 
 🌐 **جرّبه الآن / Live demo:** [tara44x-code.github.io/AL-Nasab](https://tara44x-code.github.io/AL-Nasab/)
 
-![Nasab desktop](docs/desktop.png)
+## ⬇️ تحميل البرنامج لويندوز
 
-</div>
+**[آخر إصدار من صفحة الإصدارات](https://github.com/tara44x-code/AL-Nasab/releases/latest)**
 
----
+- `Nasab-Setup-x.y.z.exe` — برنامج التثبيت (مستحسن): يضيف اختصاراً على سطح المكتب وقائمة ابدأ.
+- `Nasab-Portable-x.y.z.exe` — نسخة تعمل مباشرة بدون تثبيت.
+
+> عند أول تشغيل قد يظهر تحذير ويندوز «Windows protected your PC» لأن البرنامج غير موقّع رقمياً بعد: اضغط **More info** ثم **Run anyway**.
+
+![Nasab](docs/app-night.png)
 
 ## ✨ المزايا
 
-- 🌳 **شجرة حقيقية:** جذع وجذور وأغصان متوهجة، يكبر سُمك الغصن بكثرة الذرية، والجد المؤسس في الأسفل.
-- 🔥 **نيون ناري:** توهج متحرك وشرر متطاير (ويمكن إيقافه لتخفيف الحمل على الهاتف).
-- 🍁 **أوراق قابلة للتبديل:** غيّر ورقة أي شخص أو فرع كامل أو الشجرة كلها بصورة PNG من عندك.
-- 🔍 **بحث ونسب:** ابحث عن أي اسم، واضغط عليه ليظهر نسبه الكامل ويضيء عمود نسبه حتى الجد.
-- 🌐 **عربي / English:** الواجهة والأسماء بلغتين، مع عرض الاسم العربي أو الأجنبي أو كليهما.
-- 🖨️ **طباعة عالية الدقة:** PNG بدقة 4K / 8K / 12K / 16K أو أي حجم (حتى 32000 بكسل، 300 dpi)، أو SVG بدقة غير محدودة للمطابع.
-- 📱 **يعمل على الهاتف:** سحب وتكبير باللمس، ولوحة تفاصيل من أسفل الشاشة.
-- 📴 **بلا خادم وبلا إنترنت:** صفحة HTML واحدة، والبيانات في ملف `clan.json` واحد.
+- 🌳 **شجرة حقيقية:** جذع ولحاء وأغصان متدرّجة السُّمك وأغصان صغيرة، مثل الشجرة الطبيعية، بشكل «تاج» أو «طبقات».
+- 🏕️ **خمسة مستويات:** قبيلة ← عشيرة ← فخذ ← بيت ← فرد، وتظهر القبائل والعشائر والأفخاذ والبيوت كأوسمة على الأغصان والأفراد كأوراق.
+- 🍁 **17 شكلاً للورقة:** اللهب والجار والدردار والزان والكرز والبلوط والكينا والقيقب الحقلي والزعرور والبندق والبهشية وكستناء الحصان واللبلاب والغبيراء والبتولا الفضية والجميز والطقسوس، أو ورقتك الخاصة PNG.
+- 🎨 **ألوان نيون:** لهب، سماوي، بنفسجي، أخضر، وردي، ذهبي، جليدي، أحمر، أزرق أو أي لون، أو ألوان طبيعية وخريفية، أو لون مختلف لكل فخذ. ويمكن تخصيص ورقة ولون لكل فرد أو لفرع كامل.
+- 👤 **ملف كامل لكل فرد:** الصورة، اللقب، الولادة، الوفاة، الهاتف، المهنة، السكن، الأم، الزوجات، البنات، ملاحظات، وحقول إضافية تضيفها بنفسك. وتختار من الإعدادات الحقول التي تظهر.
+- 🔒 **حماية ونسخ احتياطي:** كلمة مرور مع تشفير كامل للبيانات (AES-256)، ونسخة احتياطية تلقائية يومية (آخر 30 يوماً)، وتصدير واستيراد.
+- 🖨️ **طباعة:** صورة PNG بدقة 4K / 8K / 12K / 16K أو أي حجم حتى 32000 بكسل (300 dpi)، وملف SVG للمطابع، و**كتاب النسب PDF** بفصل لكل وحدة.
+- 🔍 بحث، وحساب صلة القرابة بين أي شخصين، وإحصاءات حسب الأجيال والوحدات، وتراجع وإعادة.
+- 🌐 عربي / English.
+- 💾 يبدأ فارغاً، ويُحفظ كل شيء تلقائياً على جهازك فقط.
 
-<p align="center"><img src="docs/mobile-panel.png" width="300" alt="mobile"></p>
+<p align="center"><img src="docs/app-paper.png" width="49%"> <img src="docs/app-unit.png" width="49%"></p>
 
-## 🚀 التشغيل
+## 🌐 نسخة المتصفح
 
-**على GitHub Pages:** من إعدادات المستودع ← Pages ← اختر الفرع `main` والمجلد `/ (root)`. ستفتح الشجرة التجريبية على الرابط tara44x-code.github.io/AL-Nasab، ومن القائمة ☰ ← «فتح ملف clan.json» تفتح شجرتك.
+يمكن تجربة نفس البرنامج من المتصفح: [tara44x-code.github.io/AL-Nasab](https://tara44x-code.github.io/AL-Nasab/). البيانات فيها تُحفظ في المتصفح نفسه.
 
-**على جهازك:**
+## 🛠️ للمطورين
+
 ```bash
-python3 -m http.server      # ثم افتح http://localhost:8000
+cd desktop
+npm install
+npm start          # تشغيل البرنامج
+npm run dist       # بناء ملفات exe لويندوز
 ```
 
-**صفحة واحدة لمشاركتها (البيانات والصور بداخلها):**
-```bash
-python3 scripts/render_tree.py examples/clan.json -o my-tree.html
-```
+كل دفعة إلى الفرع `main` تبني البرنامج تلقائياً عبر GitHub Actions وتنشره في صفحة الإصدارات.
 
 ## 🧰 أدوات سطر الأوامر
 
@@ -61,28 +69,27 @@ python3 scripts/export_image.py my-tree.html -o tree-16k.png --size 15360   # ي
 ## 🗂️ هيكل المشروع
 
 ```
-app/index.html        البرنامج كله (HTML + CSS + JS في ملف واحد)
-examples/clan.json    شجرة تجريبية
-scripts/clan.py       إدارة البيانات: إضافة، تعديل، نسب، قرابة، إحصاءات
-scripts/render_tree.py  يدمج clan.json والصور في صفحة واحدة
-scripts/export_image.py تصدير PNG/SVG للطباعة
-references/           بنية البيانات ومنهج كتابة سيرة العشيرة
-SKILL.md              مهارة Claude لإدارة المشروع بالمحادثة
+desktop/                 برنامج ويندوز (Electron)
+  main.js, preload.js    النافذة، الحفظ على الجهاز، النسخ الاحتياطي، الطباعة
+  renderer/              واجهة البرنامج: الشجرة، الأوراق، الإعدادات، التصدير
+  build/                 أيقونة البرنامج
+app/index.html           النسخة الأولى (صفحة واحدة) التي تستخدمها أدوات سطر الأوامر
+scripts/                 أدوات سطر الأوامر (clan.py وغيرها)
+.github/workflows/       بناء البرنامج تلقائياً
 ```
 
 ## 🛣️ القادم
 
-- [ ] إضافة الأبناء وتعديل الأسماء من داخل الصفحة مباشرة
-- [ ] قوالب أوراق جاهزة (ذهبي، زمردي، فضي…) وألوان ثيمات أخرى
-- [ ] صور شخصية للأفراد داخل الورقة
-- [ ] تصدير PDF بمقاسات الطباعة (A0 – A3)
-- [ ] شجرة مقابلة لصفحة «سيرة العشيرة»
+- [ ] سحب وإفلات الأفراد بين الأغصان
+- [ ] توقيع رقمي للبرنامج لإزالة تحذير ويندوز
+- [ ] استيراد الأسماء من ملف Excel
+- [ ] نسخة للهاتف (أندرويد)
 
 ---
 
 ## English
 
-Nasab draws a patrilineal clan tree (every person points to his father) as a glowing, fiery-neon tree. Everything lives in one `clan.json` file and one self-contained HTML app.
+Nasab is a Windows program (Electron) for tribe → clan → section → house → person lineages, drawn as a real organic tree with 17 leaf shapes, neon or natural colours, custom PNG leaves, full person profiles, AES-256 password lock, daily backups, and print exports (PNG up to 16K+, SVG, PDF lineage book). Download it from the [Releases page](https://github.com/tara44x-code/AL-Nasab/releases/latest).
 
 - Open `index.html` via GitHub Pages or any static server; load your own `clan.json` from the ☰ menu, or pass `?data=<url>`.
 - Change any leaf to your own PNG (per person, per branch, or the whole tree). Changes are kept in the browser — use **Save data** to download the updated `clan.json`.

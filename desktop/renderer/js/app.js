@@ -166,7 +166,7 @@
   function fit() {
     const bb = world.getBBox(); if (!bb.width) return;
     const r = svg.getBoundingClientRect();
-    const k = Math.min(r.width / (bb.width + 80), r.height / (bb.height + 80), 2);
+    const k = Math.min(r.width / (bb.width + 80), r.height / (bb.height + 80), 1.1);
     view.k = k; view.tx = r.width / 2 - (bb.x + bb.width / 2) * k; view.ty = r.height / 2 - (bb.y + bb.height / 2) * k; apply();
   }
   function animateTo(k, tx, ty) {
@@ -468,6 +468,10 @@
     };
     modal(t("settings"), body, { wide: true, noFocus: true });
     draw();
+    body.parentElement.append(H("p", { class: "note", style: "margin-top:18px;text-align:center;border-top:1px solid var(--line);padding-top:12px" },
+      t("devBy") + " ", H("b", { text: t("devName") }), H("br"),
+      H("a", { href: "https://github.com/tara44x-code/AL-Nasab", target: "_blank", rel: "noopener", style: "color:var(--accent)", dir: "ltr", text: "github.com/tara44x-code/AL-Nasab" }),
+      H("span", { text: "  ·  v" + (window.NASAB_VERSION || "1.0") })));
   }
   async function askPassword() {
     return new Promise(res => { const p = H("input", { type: "password", class: "inp" });

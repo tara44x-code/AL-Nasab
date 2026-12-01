@@ -42,7 +42,7 @@ window.NasabI18n = {
     book: "كتاب النسب (PDF)", paper: "حجم الورق", makeBook: "إنشاء كتاب النسب", rendering: "جارٍ الرسم…", done: "تم ✓",
     kinTitle: "صلة القرابة بين شخصين", personA: "الشخص الأول", personB: "الشخص الثاني", calc: "احسب", commonAnc: "الجد المشترك", noCommon: "لا يلتقيان في جدّ مسجّل",
     statsTitle: "الإحصاءات",
-    importOld: "استيراد", typeHere: "اكتب للبحث…", none: "—", rootLevel: "(أعلى مستوى)",
+    devBy: "تطوير:", devName: "مهند سات لنك", importOld: "استيراد", typeHere: "اكتب للبحث…", none: "—", rootLevel: "(أعلى مستوى)",
   },
   en: {
     appName: "Nasab", add: "Add", print: "Print & export", structure: "Structure", viewAll: "View all",
@@ -86,6 +86,6 @@ window.NasabI18n = {
     book: "Lineage book (PDF)", paper: "Paper size", makeBook: "Create lineage book", rendering: "Rendering…", done: "Done ✓",
     kinTitle: "Kinship between two people", personA: "First person", personB: "Second person", calc: "Calculate", commonAnc: "Common ancestor", noCommon: "No recorded common ancestor",
     statsTitle: "Statistics",
-    importOld: "Import", typeHere: "Type to search…", none: "—", rootLevel: "(top level)",
+    devBy: "Developed by", devName: "Muhannad Sat Link", importOld: "Import", typeHere: "Type to search…", none: "—", rootLevel: "(top level)",
   }
 };
